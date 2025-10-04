@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Brand Analytics</title>
+</head>
+<body>
+    <h1>Debug Brand Analytics Dashboard</h1>
+    <button onclick="testDashboard()">Test Dashboard</button>
+    <button onclick="checkConfig()">Check Config</button>
+    <button onclick="testAnalytics()">Test Analytics Loading</button>
+    
+    <div id="debug-output"></div>
+
+    <!-- Load required scripts -->
+    <script src="config-live.js"></script>
+    <script src="youtube-analytics.js"></script>
+    <script src="promotional-dashboard.js"></script>
+    
+    <script>
+        function log(message) {
+            const output = document.getElementById('debug-output');
+            output.innerHTML += '<p>' + message + '</p>';
+            console.log(message);
+        }
+        
+        function checkConfig() {
+            log('🔍 Checking configuration...');
+            log('CONFIG available: ' + !!window.CONFIG);
+            if (window.CONFIG) {
+                log('Demo mode: ' + window.CONFIG.settings.demoMode);
+                log('Demo data available: ' + !!window.CONFIG.settings.demoData);
+                log('Combined data: ' + !!window.CONFIG.settings.demoData.combined);
+            }
+        }
+        
+        function testDashboard() {
+            log('🧪 Testing dashboard...');
+            log('PromotionalDashboard class available: ' + !!window.PromotionalDashboard);
+            log('promotionalDashboard instance: ' + !!window.promotionalDashboard);
+            
+            if (window.promotionalDashboard) {
+                log('Attempting to toggle dashboard...');
+                window.promotionalDashboard.toggleDashboard();
+            } else {
+                log('Creating new dashboard instance...');
+                window.promotionalDashboard = new PromotionalDashboard();
+                window.promotionalDashboard.toggleDashboard();
+            }
+        }
+        
+        function testAnalytics() {
+            log('📊 Testing analytics loading...');
+            if (window.promotionalDashboard) {
+                // Test individual steps
+                log('Step 1: Checking CONFIG...');
+                log('CONFIG exists: ' + !!window.CONFIG);
+                log('Demo mode: ' + window.CONFIG?.settings?.demoMode);
+                log('Demo data: ' + !!window.CONFIG?.settings?.demoData);
+                
+                log('Step 2: Testing analytics assignment...');
+                try {
+                    const testAnalytics = {
+                        combined: window.CONFIG.settings.demoData.combined,
+                        individual: window.CONFIG.settings.demoData.individual,
+                        brandValue: window.CONFIG.settings.demoData.brandValue,
+                        lastUpdated: new Date().toISOString()
+                    };
+                    log('Test analytics created successfully');
+                    log('Combined data: ' + !!testAnalytics.combined);
+                    log('Individual data: ' + !!testAnalytics.individual);
+                    log('Brand value: ' + !!testAnalytics.brandValue);
+                } catch (error) {
+                    log('Error creating test analytics: ' + error.message);
+                }
+                
+                log('Step 3: Calling actual loadAnalytics (this might hang)...');
+                window.promotionalDashboard.loadAnalytics();
+            } else {
+                log('No promotional dashboard instance found');
+            }
+        }
+        
+        // Auto-check on load
+        setTimeout(() => {
+            checkConfig();
+        }, 1000);
+    </script>
+</body>
+</html>

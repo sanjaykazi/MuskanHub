@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your Channel IDs</title>
+</head>
+<body>
+    <h1>Find Your YouTube Channel IDs</h1>
+    <p>Enter your channel URLs or @handles to get the channel IDs:</p>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="channel1">First Channel URL or @handle:</label><br>
+        <input type="text" id="channel1" placeholder="https://youtube.com/@yourhandle or @yourhandle" style="width: 400px; padding: 8px;">
+        <button onclick="findChannelId('channel1', 'result1')">Find ID</button>
+        <div id="result1" style="margin-top: 10px; padding: 10px; background: #f0f0f0;"></div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <label for="channel2">Second Channel URL or @handle:</label><br>
+        <input type="text" id="channel2" placeholder="https://youtube.com/@yourhandle or @yourhandle" style="width: 400px; padding: 8px;">
+        <button onclick="findChannelId('channel2', 'result2')">Find ID</button>
+        <div id="result2" style="margin-top: 10px; padding: 10px; background: #f0f0f0;"></div>
+    </div>
+    
+    <div style="background: #e7f3ff; padding: 15px; border-radius: 8px;">
+        <h3>Manual Method:</h3>
+        <ol>
+            <li>Go to your YouTube channel</li>
+            <li>Click on your profile picture</li>
+            <li>Select "View your channel"</li>
+            <li>Look at the URL - it should be like: <code>https://youtube.com/channel/UCxxxxxxxxxx</code></li>
+            <li>The part after "channel/" is your Channel ID</li>
+        </ol>
+        
+        <p><strong>Or:</strong></p>
+        <ol>
+            <li>Go to YouTube Studio</li>
+            <li>Click "Settings" in the left menu</li>
+            <li>Click "Channel"</li>
+            <li>Your Channel ID will be shown there</li>
+        </ol>
+    </div>
+
+    <script>
+        function findChannelId(inputId, resultId) {
+            const input = document.getElementById(inputId);
+            const result = document.getElementById(resultId);
+            const value = input.value.trim();
+            
+            if (!value) {
+                result.innerHTML = '<span style="color: red;">Please enter a channel URL or handle</span>';
+                return;
+            }
+            
+            result.innerHTML = '<span style="color: blue;">Finding channel ID...</span>';
+            
+            // Extract handle or URL
+            let handle = value;
+            if (value.includes('youtube.com/@')) {
+                handle = value.split('@')[1].split('/')[0].split('?')[0];
+            } else if (value.startsWith('@')) {
+                handle = value.substring(1);
+            } else if (value.includes('/channel/')) {
+                const channelId = value.split('/channel/')[1].split('/')[0].split('?')[0];
+                result.innerHTML = `<strong>Channel ID:</strong> ${channelId}`;
+                return;
+            }
+            
+            // Use YouTube API to find channel ID
+            const apiKey = 'AIzaSyDKztpfHr2LGZbRBJyp8yHgntNkqa1YcXQ';
+            const apiUrl = `https://www.googleapis.com/youtube/v3/channels?part=id,snippet&forHandle=${handle}&key=${apiKey}`;
+            
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.items && data.items.length > 0) {
+                        const channel = data.items[0];
+                        result.innerHTML = `
+                            <strong>Channel Name:</strong> ${channel.snippet.title}<br>
+                            <strong>Channel ID:</strong> ${channel.id}<br>
+                            <strong>Handle:</strong> @${handle}
+                        `;
+                    } else {
+                        result.innerHTML = '<span style="color: red;">Channel not found. Try the manual method below.</span>';
+                    }
+                })
+                .catch(error => {
+                    result.innerHTML = '<span style="color: red;">Error finding channel. Try the manual method below.</span>';
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Dashboard Test</title>
+</head>
+<body>
+    <h1>Simple Dashboard Test</h1>
+    <button onclick="testSimpleDashboard()">Open Simple Dashboard</button>
+    
+    <!-- Load required scripts -->
+    <script src="config-live.js"></script>
+    
+    <script>
+        function testSimpleDashboard() {
+            console.log('🧪 Testing simple dashboard...');
+            
+            // Create modal directly
+            const modal = document.createElement('div');
+            modal.id = 'simple-dashboard-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.8);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 20px;
+                    width: 95%;
+                    max-width: 1400px;
+                    height: 90vh;
+                    display: flex;
+                    flex-direction: column;
+                    overflow: hidden;
+                ">
+                    <div style="
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        padding: 20px 30px;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    ">
+                        <h2>📊 Brand Partnership Analytics</h2>
+                        <button onclick="this.closest('#simple-dashboard-modal').remove()" style="
+                            background: rgba(255, 255, 255, 0.2);
+                            border: none;
+                            color: white;
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 50%;
+                            cursor: pointer;
+                        ">×</button>
+                    </div>
+                    <div id="simple-dashboard-content" style="
+                        flex: 1;
+                        overflow-y: auto;
+                        padding: 30px;
+                    ">
+                        Loading...
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Load content directly
+            setTimeout(() => {
+                loadSimpleContent();
+            }, 500);
+        }
+        
+        function loadSimpleContent() {
+            console.log('📊 Loading simple content...');
+            
+            const content = document.getElementById('simple-dashboard-content');
+            
+            if (!window.CONFIG || !window.CONFIG.settings.demoData) {
+                content.innerHTML = '<div style="text-align: center;"><h3>❌ Configuration Error</h3><p>Demo data not available</p></div>';
+                return;
+            }
+            
+            const data = window.CONFIG.settings.demoData;
+            
+            content.innerHTML = `
+                <div style="display: grid; gap: 30px;">
+                    <!-- Brand Value Overview -->
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                        <h3 style="margin: 0 0 20px 0; color: #333;">👑 Brand Partnership Value</h3>
+                        <div style="display: flex; align-items: center; gap: 30px;">
+                            <div style="
+                                width: 120px;
+                                height: 120px;
+                                border-radius: 50%;
+                                background: conic-gradient(#667eea 0deg ${data.brandValue.overallScore * 3.6}deg, #e9ecef ${data.brandValue.overallScore * 3.6}deg 360deg);
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                position: relative;
+                            ">
+                                <div style="
+                                    width: 80px;
+                                    height: 80px;
+                                    background: white;
+                                    border-radius: 50%;
+                                    display: flex;
+                                    flex-direction: column;
+                                    align-items: center;
+                                    justify-content: center;
+                                ">
+                                    <span style="font-size: 24px; font-weight: bold; color: #667eea;">${data.brandValue.overallScore}</span>
+                                    <span style="font-size: 12px; color: #666;">Score</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 style="margin: 0 0 10px 0; color: #333;">${data.brandValue.tier}</h4>
+                                <p style="margin: 0; color: #666;">Top-tier influencer with exceptional brand value and audience reach</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Network Overview -->
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                        <h3 style="margin: 0 0 20px 0; color: #333;">🌐 Multi-Channel Network</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${data.combined.totalSubscribersFormatted}</div>
+                                <div style="color: #666;">Total Subscribers</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${data.combined.totalViewsFormatted}</div>
+                                <div style="color: #666;">Total Views</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${data.combined.totalVideos}</div>
+                                <div style="color: #666;">Total Videos</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; font-weight: bold; color: #667eea;">${data.combined.averageEngagementRate}</div>
+                                <div style="color: #666;">Engagement Rate</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <span style="background: #28a745; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold;">
+                                ${data.combined.overallInfluencerTier}
+                            </span>
+                            <div style="margin-top: 10px; color: #666;">
+                                Estimated Network Value: ${data.combined.estimatedNetworkValue}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Channel Performance -->
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                        <h3 style="margin: 0 0 20px 0; color: #333;">📺 Channel Performance</h3>
+                        ${data.individual.map(channel => `
+                            <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                                <h4 style="margin: 0 0 15px 0; color: #333;">${channel.title}</h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                                    <div>
+                                        <strong>Subscribers:</strong><br>
+                                        ${channel.statistics.subscriberCountFormatted}
+                                    </div>
+                                    <div>
+                                        <strong>Avg Views/Video:</strong><br>
+                                        ${channel.engagement.averageViewsPerVideoFormatted}
+                                    </div>
+                                    <div>
+                                        <strong>Engagement Rate:</strong><br>
+                                        ${channel.engagement.subscriberEngagementRate}
+                                    </div>
+                                    <div>
+                                        <strong>Tier Level:</strong><br>
+                                        ${channel.brandMetrics.tierLevel}
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px;">
+                                    <strong>Sponsorship Rates:</strong><br>
+                                    Sponsored Video: ${channel.brandMetrics.sponsorshipRates.sponsoredVideo} |
+                                    Product Placement: ${channel.brandMetrics.sponsorshipRates.productPlacement} |
+                                    Shoutout: ${channel.brandMetrics.sponsorshipRates.shoutout}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <!-- Recommendations -->
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                        <h3 style="margin: 0 0 20px 0; color: #333;">💡 Growth Recommendations</h3>
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            ${data.brandValue.recommendations.map(rec => `
+                                <div style="display: flex; align-items: center; gap: 12px; background: white; padding: 15px; border-radius: 10px;">
+                                    <div style="color: #28a745; font-size: 18px;">✓</div>
+                                    <span>${rec}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            console.log('✅ Simple dashboard content loaded successfully!');
+        }
+    </script>
+</body>
+</html>
